@@ -1,0 +1,89 @@
+// Modelo ER — notação de Chen com (min,max) de Elmasri & Navathe:
+// o par ao lado de cada entidade diz de quantas instâncias do relacionamento
+// cada ocorrência daquela entidade participa.
+graph ER {
+  graph [layout=neato, overlap=false, splines=true, sep="+12", fontname="Helvetica", pad=0.3, dpi=170];
+  node  [fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#444444"];
+
+  // ---------- entidades ----------
+  node [shape=box, style="filled", fillcolor="#dbe8f7", penwidth=1.4, fontsize=13];
+  USUARIO; LOCAL; PANORAMA; ROTEIRO; AUTOR; OBRA; MIDIA; RELATO;
+
+  // ---------- relacionamentos ----------
+  node [shape=diamond, style="filled", fillcolor="#fbe3c4", fontsize=10, penwidth=1.1, width=1.1, height=0.7];
+  possui      [label="possui"];
+  compoe      [label="compõe"];
+  cria        [label="cria"];
+  exibida     [label="exibida_em"];
+  ilustra_o   [label="ilustra\nobra"];
+  ilustra_l   [label="ilustra\nlocal"];
+  sobre_o     [label="sobre\nobra"];
+  sobre_l     [label="sobre\nlocal"];
+  envia       [label="envia"];
+  modera      [label="modera"];
+
+  // ---------- atributos ----------
+  node [shape=ellipse, style="", fillcolor="", fontsize=9, width=0, height=0, margin="0.03,0.01", penwidth=0.8];
+
+  u1 [label=<<U>id_usuario</U>>]; u2 [label="nome"]; u3 [label=<email <I>(único)</I>>]; u4 [label="senha_hash"]; u5 [label="perfil"]; u6 [label="situacao"]; u7 [label="data_cadastro"];
+  USUARIO -- {u1 u2 u3 u4 u5 u6 u7} [len=0.9];
+
+  l1 [label=<<U>id_local</U>>]; l2 [label=<nome <I>(único)</I>>]; l3 [label="tipo"]; l4 [label="endereco"]; l5 [label="latitude"]; l6 [label="longitude"]; l7 [label="situacao"];
+  LOCAL -- {l1 l2 l3 l4 l5 l6 l7} [len=0.9];
+
+  p1 [label=<<U>id_panorama</U>>]; p2 [label="titulo"]; p3 [label="arquivo"]; p4 [label="resolucao"]; p5 [label="data_captura"]; p6 [label="ordem_exibicao"];
+  PANORAMA -- {p1 p2 p3 p4 p5 p6} [len=0.9];
+
+  r1 [label=<<U>id_roteiro</U>>]; r2 [label=<titulo <I>(único)</I>>]; r3 [label="descricao"];
+  ROTEIRO -- {r1 r2 r3} [len=0.9];
+
+  a1 [label=<<U>id_autor</U>>]; a2 [label="nome"]; a3 [label="data_nascimento"]; a4 [label="data_falecimento"]; a5 [label="papel"]; a6 [label="biografia"]; a7 [label="autoriza_imagem"];
+  AUTOR -- {a1 a2 a3 a4 a5 a6 a7} [len=0.9];
+
+  o1 [label=<<U>id_obra</U>>]; o2 [label=<tombo <I>(único)</I>>]; o3 [label="titulo"]; o4 [label="tipo"]; o5 [label="material"]; o6 [label="dimensoes"]; o7 [label="estado_conservacao"]; o8 [label="forma_aquisicao"]; o9 [label="descricao"];
+  OBRA -- {o1 o2 o3 o4 o5 o6 o7 o8 o9} [len=0.9];
+
+  m1 [label=<<U>id_midia</U>>]; m2 [label="tipo"]; m3 [label="arquivo"]; m4 [label="creditos"]; m5 [label="licenca"];
+  MIDIA -- {m1 m2 m3 m4 m5} [len=0.9];
+
+  e1 [label=<<U>id_relato</U>>]; e2 [label="titulo"]; e3 [label="texto"]; e4 [label="tipo"]; e5 [label="data_envio"]; e6 [label="status"];
+  RELATO -- {e1 e2 e3 e4 e5 e6} [len=0.9];
+
+  rp1 [label="ordem"];        compoe -- rp1 [len=0.7];
+  md1 [label="data_moderacao"]; md2 [label="justificativa"]; modera -- {md1 md2} [len=0.7];
+
+  // ---------- ligações com (min,max) ----------
+  // Participação total = linha dupla
+  edge [len=2.2];
+  LOCAL    -- possui   [label="(0,N)"];
+  PANORAMA -- possui   [label="(1,1)", color="#444444:#444444"];
+
+  ROTEIRO  -- compoe   [label="(2,N)", color="#444444:#444444"];
+  PANORAMA -- compoe   [label="(0,N)"];
+
+  AUTOR    -- cria     [label="(0,N)"];
+  OBRA     -- cria     [label="(0,1)"];
+
+  OBRA     -- exibida  [label="(0,N)"];
+  PANORAMA -- exibida  [label="(0,N)"];
+
+  MIDIA    -- ilustra_o [label="(0,1)"];
+  OBRA     -- ilustra_o [label="(0,N)"];
+  MIDIA    -- ilustra_l [label="(0,1)"];
+  LOCAL    -- ilustra_l [label="(0,N)"];
+
+  RELATO   -- sobre_o  [label="(0,1)"];
+  OBRA     -- sobre_o  [label="(0,N)"];
+  RELATO   -- sobre_l  [label="(0,1)"];
+  LOCAL    -- sobre_l  [label="(0,N)"];
+
+  USUARIO  -- envia    [label="(0,N)"];
+  RELATO   -- envia    [label="(1,1)", color="#444444:#444444"];
+
+  USUARIO  -- modera   [label="(0,N)\ncurador"];
+  RELATO   -- modera   [label="(0,1)"];
+
+  // nota sobre exclusividade
+  nota [shape=note, style=filled, fillcolor="#fff8d6", fontsize=9, label="Restrição de exclusividade (OU):\ncada MIDIA participa de exatamente um entre\nilustra_obra / ilustra_local; cada RELATO de exatamente\num entre sobre_obra / sobre_local."];
+}

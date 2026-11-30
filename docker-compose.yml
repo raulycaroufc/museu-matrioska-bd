@@ -1,0 +1,19 @@
+# Sobe um PostgreSQL 16 já com o banco criado e povoado (scripts 01 e 02).
+# Uso: copie python/.env.example para .env na raiz, ajuste a senha e rode `docker compose up -d`.
+services:
+  postgres:
+    image: postgres:16
+    container_name: matrioska_db
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    ports:
+      - "5432:5432"
+    volumes:
+      - matrioska_data:/var/lib/postgresql/data
+      - ./sql/01_criacao.sql:/docker-entrypoint-initdb.d/01_criacao.sql
+      - ./sql/02_povoamento.sql:/docker-entrypoint-initdb.d/02_povoamento.sql
+volumes:
+  matrioska_data:
