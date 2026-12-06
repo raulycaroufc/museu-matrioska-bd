@@ -13,13 +13,12 @@ graph ER {
   // ---------- relacionamentos ----------
   node [shape=diamond, style="filled", fillcolor="#fbe3c4", fontsize=10, penwidth=1.1, width=1.1, height=0.7];
   possui      [label="possui"];
+  possui_obra [label="possui"];
   compoe      [label="compõe"];
   cria        [label="cria"];
-  exibida     [label="exibida_em"];
   ilustra_o   [label="ilustra\nobra"];
   ilustra_l   [label="ilustra\nlocal"];
-  sobre_o     [label="sobre\nobra"];
-  sobre_l     [label="sobre\nlocal"];
+  recebe      [label="recebe"];
   envia       [label="envia"];
   modera      [label="modera"];
 
@@ -65,18 +64,16 @@ graph ER {
   AUTOR    -- cria     [label="(0,N)"];
   OBRA     -- cria     [label="(0,1)"];
 
-  OBRA     -- exibida  [label="(0,N)"];
-  PANORAMA -- exibida  [label="(0,N)"];
+  LOCAL    -- possui_obra [label="(0,N)"];
+  OBRA     -- possui_obra [label="(1,1)", color="#444444:#444444"];
 
   MIDIA    -- ilustra_o [label="(0,1)"];
   OBRA     -- ilustra_o [label="(0,N)"];
   MIDIA    -- ilustra_l [label="(0,1)"];
   LOCAL    -- ilustra_l [label="(0,N)"];
 
-  RELATO   -- sobre_o  [label="(0,1)"];
-  OBRA     -- sobre_o  [label="(0,N)"];
-  RELATO   -- sobre_l  [label="(0,1)"];
-  LOCAL    -- sobre_l  [label="(0,N)"];
+  OBRA     -- recebe   [label="(0,N)"];
+  RELATO   -- recebe   [label="(1,1)", color="#444444:#444444"];
 
   USUARIO  -- envia    [label="(0,N)"];
   RELATO   -- envia    [label="(1,1)", color="#444444:#444444"];
@@ -85,5 +82,5 @@ graph ER {
   RELATO   -- modera   [label="(0,1)"];
 
   // nota sobre exclusividade
-  nota [shape=note, style=filled, fillcolor="#fff8d6", fontsize=9, label="Restrição de exclusividade (OU):\ncada MIDIA participa de exatamente um entre\nilustra_obra / ilustra_local; cada RELATO de exatamente\num entre sobre_obra / sobre_local."];
+  nota [shape=note, style=filled, fillcolor="#fff8d6", fontsize=9, label="Restrição de exclusividade (OU):\ncada MIDIA participa de exatamente um entre\nilustra_obra / ilustra_local."];
 }
