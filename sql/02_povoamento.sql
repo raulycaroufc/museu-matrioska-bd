@@ -85,29 +85,27 @@ INSERT INTO autor (nome, data_nascimento, data_falecimento, papel, biografia, au
 ('Autor desconhecido',      NULL,         NULL,         'desconhecido', 'Usado quando a autoria não foi identificada, mas há registro de origem.', FALSE);
 
 -- ---------------------------------------------------------------------
--- OBRAS DO ACERVO (tombo único; autor opcional)
+-- OBRAS DO ACERVO (tombo único; autor opcional; todas pertencem a um local)
+--   Museu Jacinto de Souza (1) ........ 7 obras
+--   Estação Ferroviária (4) ........... 2 obras
+--   Igreja Matriz (6) ................. 1 obra
+--   Mercado Público Municipal (9) ..... 2 obras  (local com obras e SEM panoramas)
+--   Antigo Cine Quixadá (8) e Antiga Usina de Algodão (10): sem obras e sem
+--   panoramas -> podem ser excluídos (demonstração do CRUD de local)
 -- ---------------------------------------------------------------------
-INSERT INTO obra (tombo, titulo, tipo, material, dimensoes, estado_conservacao, forma_aquisicao, descricao, id_autor) VALUES
-('MJS-0001', 'Imagem de São José',            'escultura',  'madeira policromada', '45 x 15 x 12 cm', 'regular', 'doação',  'Imagem sacra entalhada à mão.', 2),
-('MJS-0002', 'Oratório doméstico',            'mobiliário', 'madeira e vidro',     '60 x 40 x 20 cm', 'bom',     'doação',  'Oratório usado em residência do início do séc. XX.', 1),
-('MJS-0003', 'Toalha de renda de bilro',      'têxtil',     'algodão',             '120 x 80 cm',     'bom',     'doação',  'Renda de bilro feita para festa de casamento.', 3),
-('MJS-0004', 'Ferro de engomar a brasa',      'utensílio',  'ferro fundido',       '20 x 10 x 15 cm', 'regular', 'doação',  'Ferro aquecido com brasas, comum no sertão.', 6),
-('MJS-0005', 'Lampião da estação',            'utensílio',  'metal e vidro',       '35 x 18 cm',      'ruim',    'transferência', 'Lampião usado na antiga estação ferroviária.', NULL),
-('MJS-0006', 'Fotografia da Praça José de Barros', 'fotografia', 'papel fotográfico', '30 x 20 cm',   'regular', 'doação',  'A praça na década de 1980.', 4),
-('MJS-0007', 'Fotografia da cheia do Cedro',  'fotografia', 'papel fotográfico',   '30 x 20 cm',      'bom',     'doação',  'O açude sangrando em ano de inverno forte.', 4),
-('MJS-0008', 'Paisagem com a Galinha Choca',  'pintura',    'óleo sobre tela',     '80 x 60 cm',      'bom',     'compra',  'Pintura do monólito ao entardecer.', 5),
-('MJS-0009', 'Moedas do Império',             'numismática','metal',               'diversos',        'regular', 'doação',  'Conjunto de moedas do período imperial.', 1),
-('MJS-0010', 'Máquina de costura Singer',     'utensílio',  'ferro e madeira',     '90 x 50 x 80 cm', 'bom',     'doação',  'Máquina de costura de pedal.', 6),
-('MJS-0011', 'Crucifixo de altar',            'escultura',  'madeira',             '70 x 35 cm',      'ruim',    'doação',  'Crucifixo que pertenceu a uma capela rural.', 7),
-('MJS-0012', 'Bilhete de passagem RVC',       'documento',  'papel',               '6 x 3 cm',        'regular', 'doação',  'Bilhete da Rede de Viação Cearense.', NULL);
-
--- Em quais panoramas cada obra aparece
-INSERT INTO exibicao_obra (id_obra, id_panorama) VALUES
-(1, 3), (2, 3), (11, 3),
-(3, 4), (4, 4), (10, 4),
-(5, 5), (12, 5),
-(6, 6), (7, 6), (8, 6),
-(9, 2);
+INSERT INTO obra (tombo, titulo, tipo, material, dimensoes, estado_conservacao, forma_aquisicao, descricao, id_local, id_autor) VALUES
+('MJS-0001', 'Imagem de São José',            'escultura',  'madeira policromada', '45 x 15 x 12 cm', 'regular', 'doação',  'Imagem sacra entalhada à mão.', 1, 2),
+('MJS-0002', 'Oratório doméstico',            'mobiliário', 'madeira e vidro',     '60 x 40 x 20 cm', 'bom',     'doação',  'Oratório usado em residência do início do séc. XX.', 1, 1),
+('MJS-0003', 'Toalha de renda de bilro',      'têxtil',     'algodão',             '120 x 80 cm',     'bom',     'doação',  'Renda de bilro feita para festa de casamento.', 1, 3),
+('MJS-0004', 'Ferro de engomar a brasa',      'utensílio',  'ferro fundido',       '20 x 10 x 15 cm', 'regular', 'doação',  'Ferro aquecido com brasas, comum no sertão. Exposto na mostra de ofícios do Mercado.', 9, 6),
+('MJS-0005', 'Lampião da estação',            'utensílio',  'metal e vidro',       '35 x 18 cm',      'ruim',    'transferência', 'Lampião usado na antiga estação ferroviária.', 4, NULL),
+('MJS-0006', 'Fotografia da Praça José de Barros', 'fotografia', 'papel fotográfico', '30 x 20 cm',   'regular', 'doação',  'A praça na década de 1980.', 1, 4),
+('MJS-0007', 'Fotografia da cheia do Cedro',  'fotografia', 'papel fotográfico',   '30 x 20 cm',      'bom',     'doação',  'O açude sangrando em ano de inverno forte.', 1, 4),
+('MJS-0008', 'Paisagem com a Galinha Choca',  'pintura',    'óleo sobre tela',     '80 x 60 cm',      'bom',     'compra',  'Pintura do monólito ao entardecer.', 1, 5),
+('MJS-0009', 'Moedas do Império',             'numismática','metal',               'diversos',        'regular', 'doação',  'Conjunto de moedas do período imperial.', 1, 1),
+('MJS-0010', 'Máquina de costura Singer',     'utensílio',  'ferro e madeira',     '90 x 50 x 80 cm', 'bom',     'doação',  'Máquina de costura de pedal. Exposta na mostra de ofícios do Mercado.', 9, 6),
+('MJS-0011', 'Crucifixo de altar',            'escultura',  'madeira',             '70 x 35 cm',      'ruim',    'doação',  'Crucifixo que pertenceu a uma capela rural.', 6, 7),
+('MJS-0012', 'Bilhete de passagem RVC',       'documento',  'papel',               '6 x 3 cm',        'regular', 'doação',  'Bilhete da Rede de Viação Cearense.', 4, NULL);
 
 -- ---------------------------------------------------------------------
 -- MIDIAS (cada uma ligada a uma obra OU a um local)
@@ -125,28 +123,40 @@ INSERT INTO midia (tipo, arquivo, creditos, licenca, id_obra, id_local) VALUES
 ('video', 'midias/local_santuario_drone.mp4', 'Adriel Roque',       'CC BY 4.0',    NULL, 7);
 
 -- ---------------------------------------------------------------------
--- RELATOS (todos entram pendentes; depois parte é moderada)
+-- RELATOS (todo relato é sobre uma obra; toda obra tem pelo menos 1)
+-- Todos entram pendentes; depois parte é moderada.
 -- ---------------------------------------------------------------------
-INSERT INTO relato (titulo, texto, tipo, id_colaborador, id_obra, id_local, data_envio) VALUES
-('Sessões de domingo no Cine Quixadá', 'Minha mãe contava que as sessões de domingo lotavam e que a fila dava a volta no quarteirão.', 'memoria', 5, NULL, 8, '2026-09-01 10:15'),
-('O trem das cinco',       'Meu avô trabalhou na estação e acertava o relógio pelo apito do trem das cinco.', 'memoria', 6, NULL, 4, '2026-09-03 18:40'),
-('Sobre o ferro de brasa', 'Na casa da minha avó ainda tem um igual a esse, ela usava até os anos 70.', 'memoria', 7, 4, NULL, '2026-09-05 09:02'),
-('Cheia de 1974',          'Lembro do açude sangrando e de todo mundo indo ver a água passar.', 'historia', 9, NULL, 2, '2026-09-10 16:20'),
-('Data errada na legenda', 'Acho que a foto da praça é do fim dos anos 70, não dos 80. Dá para ver o coreto antigo.', 'correcao', 8, 6, NULL, '2026-09-12 14:00'),
-('Propaganda',             'Visite minha loja!!!', 'curiosidade', 11, NULL, 5, '2026-09-15 11:11'),
-('A renda da Dona Mocinha','Aprendi a fazer renda de bilro com a Dona Mocinha quando era menina.', 'memoria', 9, 3, NULL, '2026-10-01 08:30'),
-('Festa da padroeira',     'A procissão saía da Matriz e a praça ficava cheia de barracas.', 'memoria', 12, NULL, 6, '2026-10-20 19:45');
+INSERT INTO relato (titulo, texto, tipo, id_colaborador, id_obra, data_envio) VALUES
+('Sobre o ferro de brasa',      'Na casa da minha avó ainda tem um igual a esse, ela usava até os anos 70.', 'memoria', 7, 4, '2026-09-05 09:02'),
+('Data errada na legenda',      'Acho que a foto da praça é do fim dos anos 70, não dos 80. Dá para ver o coreto antigo.', 'correcao', 8, 6, '2026-09-12 14:00'),
+('A renda da Dona Mocinha',     'Aprendi a fazer renda de bilro com a Dona Mocinha quando era menina.', 'memoria', 9, 3, '2026-10-01 08:30'),
+('O trem das cinco',            'Meu avô trabalhou na estação e acendia lampiões como esse quando o trem das cinco chegava.', 'memoria', 6, 5, '2026-09-03 18:40'),
+('Cheia de 1974',               'Lembro do açude sangrando e de todo mundo indo ver a água passar, igual na foto.', 'historia', 9, 7, '2026-09-10 16:20'),
+('Viagem para Fortaleza',       'Meu pai guardava um bilhete desses da primeira viagem que fez de trem para Fortaleza.', 'memoria', 5, 12, '2026-10-05 07:50'),
+('A capela do Sítio Riacho',    'Esse crucifixo ficava na capela do Sítio Riacho, onde rezavam o terço todo sábado.', 'historia', 12, 11, '2026-09-20 17:30'),
+('Novena de São José',          'Na novena de março a imagem de São José saía em procissão pela rua da Matriz.', 'memoria', 5, 1, '2026-09-01 10:15'),
+('O oratório da bisavó',        'Minha bisavó tinha um oratório assim no quarto, sempre com uma vela acesa.', 'memoria', 11, 2, '2026-10-12 21:05'),
+('Propaganda',                  'Visite minha loja!!!', 'curiosidade', 11, 8, '2026-09-15 11:11'),
+('Moeda de 1868',               'Uma dessas moedas é igual à que meu tio achou cavando o quintal no Campo Velho.', 'curiosidade', 6, 9, '2026-09-18 15:40'),
+('A costureira da rua',         'Dona Zefinha costurava os vestidos de festa do bairro inteiro numa Singer dessas.', 'memoria', 7, 10, '2026-10-20 19:45'),
+('Entardecer no monólito',      'A pintura lembra o pôr do sol visto da estrada do Cedro, quando a pedra fica laranja.', 'memoria', 12, 8, '2026-09-25 18:10'),
+('teste',                       'asdf', 'curiosidade', 8, 1, '2026-09-26 09:00');
 
 -- Moderação feita por curadores (ids 3 e 4)
-UPDATE relato SET status = 'aprovado', id_curador = 3, data_moderacao = '2026-09-02 09:00' WHERE id_relato = 1;
-UPDATE relato SET status = 'aprovado', id_curador = 3, data_moderacao = '2026-09-04 10:00' WHERE id_relato = 2;
-UPDATE relato SET status = 'aprovado', id_curador = 4, data_moderacao = '2026-09-06 15:30' WHERE id_relato = 3;
-UPDATE relato SET status = 'aprovado', id_curador = 4, data_moderacao = '2026-09-11 08:00' WHERE id_relato = 4;
+UPDATE relato SET status = 'aprovado', id_curador = 4, data_moderacao = '2026-09-06 15:30' WHERE id_relato = 1;
 UPDATE relato SET status = 'aprovado', id_curador = 3, data_moderacao = '2026-09-13 17:00',
-       justificativa = 'Correção encaminhada para revisão da legenda.' WHERE id_relato = 5;
+       justificativa = 'Correção encaminhada para revisão da legenda.' WHERE id_relato = 2;
+UPDATE relato SET status = 'aprovado', id_curador = 3, data_moderacao = '2026-09-04 10:00' WHERE id_relato = 4;
+UPDATE relato SET status = 'aprovado', id_curador = 4, data_moderacao = '2026-09-11 08:00' WHERE id_relato = 5;
+UPDATE relato SET status = 'aprovado', id_curador = 4, data_moderacao = '2026-09-21 09:00' WHERE id_relato = 7;
+UPDATE relato SET status = 'aprovado', id_curador = 3, data_moderacao = '2026-09-02 09:00' WHERE id_relato = 8;
 UPDATE relato SET status = 'rejeitado', id_curador = 4, data_moderacao = '2026-09-15 13:00',
-       justificativa = 'Conteúdo publicitário, fora do objetivo do acervo.' WHERE id_relato = 6;
--- relatos 7 e 8 continuam pendentes
+       justificativa = 'Conteúdo publicitário, fora do objetivo do acervo.' WHERE id_relato = 10;
+UPDATE relato SET status = 'aprovado', id_curador = 3, data_moderacao = '2026-09-19 10:30' WHERE id_relato = 11;
+UPDATE relato SET status = 'aprovado', id_curador = 4, data_moderacao = '2026-09-26 08:15' WHERE id_relato = 13;
+UPDATE relato SET status = 'rejeitado', id_curador = 3, data_moderacao = '2026-09-26 11:00',
+       justificativa = 'Texto sem conteúdo relacionado à obra.' WHERE id_relato = 14;
+-- relatos 3, 6, 9 e 12 continuam pendentes
 
 COMMIT;
 

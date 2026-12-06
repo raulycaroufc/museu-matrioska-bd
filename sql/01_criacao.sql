@@ -6,7 +6,7 @@
 -- ele apaga e recria tudo.
 -- =====================================================================
 
-DROP TABLE IF EXISTS exibicao_obra     CASCADE;
+DROP TABLE IF EXISTS exibicao_obra     CASCADE;  -- existia na Etapa 1; removida (apaga se sobrou de versão antiga)
 DROP TABLE IF EXISTS roteiro_panorama  CASCADE;
 DROP TABLE IF EXISTS relato            CASCADE;
 DROP TABLE IF EXISTS midia             CASCADE;
@@ -127,6 +127,8 @@ CREATE TABLE autor (
 
 -- ---------------------------------------------------------------------
 -- OBRA (RF06, RN06, RN07)
+-- Toda obra pertence a um local: LOCAL (1:N) OBRA.
+-- Um local com obras não pode ser excluído -> ON DELETE RESTRICT.
 -- ---------------------------------------------------------------------
 CREATE TABLE obra (
     id_obra             SERIAL       PRIMARY KEY,
@@ -138,27 +140,15 @@ CREATE TABLE obra (
     estado_conservacao  VARCHAR(10)  NOT NULL,
     forma_aquisicao     VARCHAR(40),
     descricao           TEXT,
-    id_autor            INTEGER,      -- opcional: no máximo um autor (RN07)
+    id_local            INTEGER      NOT NULL,  -- onde a obra está
+    id_autor            INTEGER,                -- opcional: no máximo um autor (RN07)
 
     CONSTRAINT uq_obra_tombo  UNIQUE (tombo),
     CONSTRAINT ck_obra_estado CHECK (estado_conservacao IN ('bom', 'regular', 'ruim')),
+    CONSTRAINT fk_obra_local  FOREIGN KEY (id_local)
+        REFERENCES local (id_local) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_obra_autor  FOREIGN KEY (id_autor)
         REFERENCES autor (id_autor) ON UPDATE CASCADE ON DELETE RESTRICT
-);
-
--- ---------------------------------------------------------------------
--- EXIBICAO_OBRA: em quais panoramas cada obra aparece (N:N)
--- Liga o acervo à visita virtual.
--- ---------------------------------------------------------------------
-CREATE TABLE exibicao_obra (
-    id_obra      INTEGER NOT NULL,
-    id_panorama  INTEGER NOT NULL,
-
-    CONSTRAINT pk_exibicao_obra PRIMARY KEY (id_obra, id_panorama),
-    CONSTRAINT fk_exibicao_obra FOREIGN KEY (id_obra)
-        REFERENCES obra (id_obra) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_exibicao_panorama FOREIGN KEY (id_panorama)
-        REFERENCES panorama (id_panorama) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- ---------------------------------------------------------------------
@@ -184,6 +174,8 @@ CREATE TABLE midia (
 
 -- ---------------------------------------------------------------------
 -- RELATO (RF09, RF10, RN09, RN10, RN11)
+-- Todo relato é sobre uma obra: OBRA (1:N) RELATO.
+-- Excluir uma obra apaga os relatos dela -> ON DELETE CASCADE.
 -- A moderação é 1:1 com o relato, então fica no próprio relato
 -- (curador, data e justificativa), em vez de uma tabela separada.
 -- ---------------------------------------------------------------------
@@ -193,8 +185,7 @@ CREATE TABLE relato (
     texto           TEXT         NOT NULL,
     tipo            VARCHAR(20)  NOT NULL DEFAULT 'memoria',
     id_colaborador  INTEGER      NOT NULL,
-    id_obra         INTEGER,
-    id_local        INTEGER,
+    id_obra         INTEGER      NOT NULL,
     data_envio      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status          VARCHAR(10)  NOT NULL DEFAULT 'pendente',
     id_curador      INTEGER,
@@ -204,7 +195,6 @@ CREATE TABLE relato (
     CONSTRAINT ck_relato_tipo    CHECK (tipo IN ('memoria', 'historia', 'curiosidade', 'correcao')),
     CONSTRAINT ck_relato_status  CHECK (status IN ('pendente', 'aprovado', 'rejeitado')),
     CONSTRAINT ck_relato_texto   CHECK (length(trim(texto)) > 0),
-    CONSTRAINT ck_relato_vinculo CHECK (num_nonnulls(id_obra, id_local) = 1),
     -- pendente => sem dados de moderação; aprovado/rejeitado => com curador e data
     CONSTRAINT ck_relato_moderacao CHECK (
         (status = 'pendente'  AND id_curador IS NULL     AND data_moderacao IS NULL)
@@ -220,9 +210,7 @@ CREATE TABLE relato (
     CONSTRAINT fk_relato_curador FOREIGN KEY (id_curador)
         REFERENCES usuario (id_usuario) ON UPDATE CASCADE ON DELETE SET NULL,
     CONSTRAINT fk_relato_obra  FOREIGN KEY (id_obra)
-        REFERENCES obra (id_obra) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_relato_local FOREIGN KEY (id_local)
-        REFERENCES local (id_local) ON UPDATE CASCADE ON DELETE RESTRICT
+        REFERENCES obra (id_obra) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
 -- =====================================================================
@@ -288,13 +276,12 @@ BEGIN
         END IF;
     END IF;
 
-    -- só pode ser editado (título, texto, tipo, vínculo) enquanto pendente
+    -- só pode ser editado (título, texto, tipo, obra) enquanto pendente
     IF TG_OP = 'UPDATE' AND OLD.status <> 'pendente' AND (
            NEW.titulo   IS DISTINCT FROM OLD.titulo
         OR NEW.texto    IS DISTINCT FROM OLD.texto
         OR NEW.tipo     IS DISTINCT FROM OLD.tipo
-        OR NEW.id_obra  IS DISTINCT FROM OLD.id_obra
-        OR NEW.id_local IS DISTINCT FROM OLD.id_local) THEN
+        OR NEW.id_obra  IS DISTINCT FROM OLD.id_obra) THEN
         RAISE EXCEPTION 'O relato % já foi moderado e não pode mais ser editado.', OLD.id_relato
             USING ERRCODE = 'check_violation';
     END IF;
@@ -321,7 +308,8 @@ CREATE TRIGGER tg_relato_moderacao
 -- =====================================================================
 CREATE OR REPLACE VIEW vw_relatos_publicos AS
 SELECT r.id_relato, r.titulo, r.texto, r.tipo, u.nome AS colaborador,
-       r.id_obra, r.id_local, r.data_envio
+       r.id_obra, o.titulo AS obra, r.data_envio
 FROM relato r
 JOIN usuario u ON u.id_usuario = r.id_colaborador
+JOIN obra o    ON o.id_obra    = r.id_obra
 WHERE r.status = 'aprovado';
