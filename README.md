@@ -21,6 +21,8 @@ docs/
 python/
   CRUD-local-adriel.ipynb   interface individual — Adriel (tabela local)
   CRUD-obra-raul.ipynb      interface individual — Raul (tabela obra)
+  CRUD-midia-raul.ipynb     interface individual — Raul (tabela midia)
+  CRUD-relato-raul.ipynb    interface individual — Raul (tabela relato)
   requirements.txt
   .env.example
 ```
