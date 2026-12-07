@@ -1,5 +1,3 @@
--- Script 03: testes das restrições de integridade (cada comando abaixo DEVE falhar,
--- exceto os do bloco 18). Depois de rodar, reexecute 01 e 02 para voltar ao estado inicial.
 \set ON_ERROR_STOP 0
 \echo '1 local nome duplicado'
 INSERT INTO local(nome,tipo,situacao) VALUES ('Açude do Cedro','x','aberto');
